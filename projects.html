@@ -15,7 +15,7 @@
             <ul>
                 <li><a href="projects.html">Projects</a></li>
                 <li><a href="skills.html">Skills</a></li>
-                <li><a href="images/resume.pdf" download="Raymond_Lin_Resume.pdf">Resume</a></li>
+                <li><a href="images/my_resume.pdf" download="Raymond_Lin_Resume.pdf">Resume</a></li>
                 <li><a href="https://github.com/raymondlin7510"><img id="github" src="images/github.png">Github</a></li>
                 <li><a href="https://www.linkedin.com/in/raymondlin7510/"><img id="linkedin" src="images/linkedinLogo.png">LinkedIn</a></li>
             </ul>
@@ -26,53 +26,96 @@
         <p>Here are my projects I have done as a side and for school.</p>
     </div>
     <div id="allProjectsContainer">
-        <div id="" class="container">
-            <div class="overlay-text">HolyText</div>
+        <div id="warframePlatTracker" class="container">
+            <div class="overlay-text">Warframe Platinum Tracker (Personal)</div>
+            <img src="images/warframePlatTracker.png">
             <div class="description">
-                
+                (JavaScript) Angular, ASP.NET Core, C#, SQL · Created a full-stack inventory tracking app for managing in-game Warframe items.
+                Engineered a dynamic interface that lets users add, edit, and delete items while computing total platinum costs in real time.
+                Built independently to streamline item tracking and budget management for gamers. 
             </div>
         </div>
         <div id ="spellChess" class="container">
-            <div class="overlay-text">Spell Chess Engine</div>
+            <div class="overlay-text">Spell Chess Engine (Personal)</div>
             <img src="images/spellChess.png">
             <div class="description">
-                Spell Chess Engine is an AI-powered full-stack chess platform that calculates the best possible move using a combination of Minimax, Alpha-Beta Pruning, and Dynamic Programming. It also incorporates unique spell-based mechanics that influence gameplay in real-time.
+                JavaScript (React), Python · Designed a chess engine with real-time spell mechanics layered on traditional gameplay.
+                Programmed AI move selection using Minimax, Alpha-Beta Pruning, and Dynamic Programming; integrated custom spells to alter board state mid-match.
+                A creative partner project blending classic game theory with interactive design.
             </div>
         </div>
         <div id="secureSharing" class="container">
             <div class="overlay-text">Secure File Sharing (Berkeley CS 161 Project)</div>
             <img src="images/cs161.png">
             <div class="description">
-                This is a project from Berkeley's CS 161 class where we design a client application that allows users to authenticate, store, retrieve, overwrite, append, share, and revoke access to files on a potentially malicious server.
+                Golang · Developed a secure file-sharing system over untrusted servers using hybrid cryptography and HMAC.
+                Implemented RSA-AES encryption, invitation-based sharing, and append-only linked file structures. Built access revocation and nested permissions logic.
+                Ranked top 10 of 500 in CS 161 for correctness, security, and code quality.
+            </div>
+        </div>
+        <div id="" class="container">
+            <div class="overlay-text">Recovery (Berkeley CS 186 Project)</div>
+            <img src="images/recovery.png">
+            <div class="description">
+                Java · Designed a system to preserve database integrity and ensure crash resilience.
+                Implemented write-ahead logging (WAL), undo/redo operations, and checkpoints to uphold ACID properties (Atomicity, Consistency, Isolation, Durability).
+            </div>
+        </div>
+        <div id="" class="container">
+            <div class="overlay-text">Concurrency (Berkeley CS 186 Project)</div>
+            <img src="images/locking.png">
+            <div class="description">
+                Java · Built a robust lock manager to support concurrent database transactions.
+                Engineered a multi-granularity locking protocol using intent locks and exclusive/shared modes while preventing deadlocks.
+            </div>
+        </div>
+        <div id="" class="container">
+            <div class="overlay-text">Joins and Query Optimization (Berkeley CS 186 Project)</div>
+            <img src="images/joinImage.gif">
+            <div class="description">
+                Java, SQL · Designed a cost-based optimizer to generate efficient query plans.
+                Programmed nested-loop joins, sort-merge joins, and hash joins with dynamic programming to minimize execution cost.
+            </div>
+        </div>
+        <div id="bTrees" class="container">
+            <div class="overlay-text">B+ Trees (Berkeley CS 186 Project)</div>
+            <img src="images/bTrees.jpg">
+            <div class="description">
+                Java · Created a performant indexing structure to accelerate database queries.
+                Constructed a disk-based B+ tree supporting logarithmic-time inserts, node splits, and range queries.
             </div>
         </div>
         <div id="csmContainer" class="container">
-            <div class="overlay-text">Computer Science Mentors (CSM) Scheduler</div>
+            <div class="overlay-text">Computer Science Mentors (CSM) Scheduler (Mentorship Club Project)</div>
             <img src="images/csmScheduler.png">
             <div class="description">
-                This is a full-stack project that enables students to sign up for sections and pairs mentors with mentees efficiently for our club, Computer Science Mentors (CSM), which is a club that offers extra tutoring for those who struggle within their lower division computer science classes.
-                In this project, I worked on creating the new waitlist feature within the frontend team, where we utilize TypeScript and React.js.
+                TypeScript (React.js), Python (Django), PostgreSQL · Built a centralized platform for UC Berkeley clubs to share and discover verified events.
+                Developed a full-stack web app with React frontend and Django REST API backend. Integrated JWT-based authentication and role-based access to secure event creation and filtering.
+                Designed normalized database models to manage user, club, and event relationships.
             </div>
         </div>
         <div id="byowContainer" class="container">
-            <div class="overlay-text">Build Your Own World</div>
+            <div class="overlay-text">Build Your Own World (Berkeley CS 61B Project)</div>
             <img src="images/byow.png">
             <div class="description">
-                This is a project from Berkeley's CS 61B class where we create an engine for generating explorable worlds, coded in Java.
+                Java · Developed a procedurally generated tile-based world engine.
+                Programmed world generation, input parsing, and player interaction within a modular architecture.
             </div>
         </div>
         <div id="ngordnetContainer" class="container">
-            <div class="overlay-text">NgordNet</div>
+            <div class="overlay-text">NgordNet (Berkeley CS 61B Project)</div>
             <img src="images/ngordnet.png">
             <div class="description">
-                This is a project from Berkeley's CS 61B class where we build a browser based tool for exploring the history of word usage in English texts, all coded in Java that supports the backend of this tool that accepts input and generates appropriate output for display.
+                Java · Engineered a backend system to explore word usage trends over time.
+                Implemented a graph-based structure for word relationships and temporal queries.
             </div>
         </div>
         <div id="schemeContainer" class="container">
-            <div class="overlay-text">Scheme Interpreter</div>
+            <div class="overlay-text">Scheme Interpreter (Berkeley CS 61A Project)</div>
             <img src="images/scheme.png">
             <div class="description">
-                This is a project from Berkeley's CS 61A class where we develop an interpreter for a subset of the Scheme language using Python.
+                Python · Built an interpreter for a subset of the Scheme language.
+                Parsed and evaluated expressions using environment chaining and recursive function calls.
             </div>
         </div>
     </div>
