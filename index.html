@@ -146,27 +146,28 @@
     </section>
 
     <section class="contact" id="contact">
-        <div class="input-box">
+        <form class="input-box" id="contactForm" action="https://formspree.io/f/xaeykrnr" method="POST">
 
-            <h2 class="section-title">Contact Me (Area currently under construction)</h2>
+            <h2 class="section-title">Contact Me</h2>
 
             <div class="input">
-                <input type="text" id="emailInput" placeholder="example@email.com">
+                <input type="email" id="emailInput" name="email" placeholder="example@email.com" autocomplete="email" required>
                 <i class="fa-solid fa-envelope"></i>
             </div>
 
             <div class="input">
-                <input type="text" id="subjectInput" placeholder="Subject (Optional)">
+                <input type="text" id="subjectInput" name="subject" placeholder="Subject (Optional)">
                 <i class="fa-solid fa-heading"></i>
             </div>
 
             <div class="input">
-                <textarea id="messageInput" placeholder="Your message"></textarea>
+                <textarea id="messageInput" name="message" placeholder="Your message" required></textarea>
             </div>
 
-            <button class="btn" id="submitButton">Submit</button>
+            <button class="btn" id="submitButton" type="submit">Submit</button>
+            <p id="contactStatus" role="status" aria-live="polite"></p>
 
-        </div>
+        </form>
     </section>
 
     <footer>
