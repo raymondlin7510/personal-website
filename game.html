@@ -169,7 +169,6 @@
         // English Standard Version. Keep the copyright notice below if you keep this text.
         const VERSE = 'Therefore, since we are surrounded by so great a cloud of witnesses, let us also lay aside every weight, and sin which clings so closely, and let us run with endurance the race that is set before us, looking to Jesus, the founder and perfecter of our faith, who for the joy that was set before him endured the cross, despising the shame, and is seated at the right hand of the throne of God.';
         const REFERENCE = 'Hebrews 12:1-2 (ESV)';
-        const VERSE_METERS = 1000;      // distance at which the whole verse is lit
 
         const JUMP_SINS = ['Envy', 'Greed', 'Lust', 'Anger', 'Sloth', 'Gluttony', 'Lies', 'Gossip', 'Idolatry', 'Bitterness'];
         const SHAPES = [
@@ -230,7 +229,7 @@
             const width = Math.min(W * 0.9, 900);
             const height = groundY - 135 - top;
             for (let size = 40; size >= 12; size--) {
-                ctx.font = `${size}px Georgia, "Times New Roman", serif`;
+                ctx.font = `bold ${size}px Georgia, "Times New Roman", serif`;
                 const space = ctx.measureText(' ').width;
                 const lines = [[]];
                 let x = 0;
@@ -396,21 +395,14 @@
             ctx.fill();
         }
 
-        // Words light up as you run
         function drawVerse() {
-            const lit = distance / VERSE_METERS * words.length;
-            ctx.font = `${layout.size}px Georgia, "Times New Roman", serif`;
+            ctx.font = `bold ${layout.size}px Georgia, "Times New Roman", serif`;
             ctx.textAlign = 'left';
             ctx.fillStyle = INK;
-            layout.placed.forEach((p, i) => {
-                ctx.globalAlpha = 0.5 + 0.5 * Math.max(0, Math.min(1, lit - i));
-                ctx.fillText(p.word, p.x, p.y);
-            });
-            ctx.globalAlpha = 0.8;
+            layout.placed.forEach((p) => ctx.fillText(p.word, p.x, p.y));
             ctx.textAlign = 'center';
             ctx.font = `italic ${layout.size * 0.85}px Georgia, "Times New Roman", serif`;
             ctx.fillText(REFERENCE, W / 2, layout.refY);
-            ctx.globalAlpha = 1;
         }
 
         function drawTrack() {

@@ -165,14 +165,11 @@ section {
     font-weight: 600;
     margin-bottom: 3rem;
 }
-.experience-info {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: 3rem;
+.work-image {
+    padding: 0 6%;
+    text-align: center;
 }
-.experience img {
+.work-image img {
     width: 100%;
     max-width: 600px;
     border-radius: 3rem;
