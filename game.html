@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>Run the Race | Raymond Lin</title>
-    <meta name="description" content="An endless runner based on Hebrews 12:1-2. Throw off the sin that entangles and run with endurance. Works offline.">
+    <meta name="description" content="An endless runner based on Hebrews 12:1-2. Lay aside every weight and run with endurance. Works offline.">
     <!-- Everything the game needs is in this one file, so it runs without wifi. -->
     <style>
         * {
@@ -81,6 +81,11 @@
             line-height: 1.45;
             margin-bottom: 1rem;
         }
+        .panel .notice {
+            font-size: 0.7rem;
+            line-height: 1.35;
+            margin: 0.9rem 0 0;
+        }
         .panel button {
             font-size: 1.1rem;
             font-weight: 600;
@@ -155,14 +160,15 @@
         <h1 id="panelTitle">Run the Race</h1>
         <p id="panelText"></p>
         <button type="button" id="playButton">Start running</button>
+        <p class="notice" id="notice">Scripture quotations are from the ESV® Bible (The Holy Bible, English Standard Version®), © 2001 by Crossway, a publishing ministry of Good News Publishers. ESV Text Edition: 2025. The ESV text may not be quoted in any publication made available to the public by a Creative Commons license. The ESV may not be translated in whole or in part into any other language. Used by permission. All rights reserved.</p>
     </div>
 
     <script>
         // ---------- Things to tweak ----------
 
-        // Berean Standard Bible (public domain)
-        const VERSE = 'Therefore, since we are surrounded by such a great cloud of witnesses, let us throw off every encumbrance and the sin that so easily entangles, and let us run with endurance the race set out for us. Let us fix our eyes on Jesus, the author and perfecter of our faith, who for the joy set before Him endured the cross, scorning its shame, and sat down at the right hand of the throne of God.';
-        const REFERENCE = 'Hebrews 12:1-2';
+        // English Standard Version. Keep the copyright notice below if you keep this text.
+        const VERSE = 'Therefore, since we are surrounded by so great a cloud of witnesses, let us also lay aside every weight, and sin which clings so closely, and let us run with endurance the race that is set before us, looking to Jesus, the founder and perfecter of our faith, who for the joy that was set before him endured the cross, despising the shame, and is seated at the right hand of the throne of God.';
+        const REFERENCE = 'Hebrews 12:1-2 (ESV)';
         const VERSE_METERS = 1000;      // distance at which the whole verse is lit
 
         const JUMP_SINS = ['Envy', 'Greed', 'Lust', 'Anger', 'Sloth', 'Gluttony', 'Lies', 'Gossip', 'Idolatry', 'Bitterness'];
@@ -257,6 +263,7 @@
             state = 'running';
             kneelHeld = false;
             $('panel').hidden = true;
+            $('notice').hidden = true;     // only needed on the start screen
             $('touch').classList.add('on');
         }
 
@@ -286,7 +293,7 @@
             }
             showPanel(
                 `${sin} tripped you up at ${meters} m`,
-                `${record ? 'New best! ' : ''}“For though a righteous man may fall seven times, he still gets up.” Proverbs 24:16`,
+                `${record ? 'New best! ' : ''}“for the righteous falls seven times and rises again” Proverbs 24:16 (ESV)`,
                 'Get back up'
             );
             setTimeout(() => { if (state === 'over') $('playButton').focus(); }, 600);
@@ -667,8 +674,8 @@
         showPanel(
             'Run the Race',
             touchDevice
-                ? 'Jump over the sins that entangle you. Pride is too tall to jump, so kneel to get past it.'
-                : 'Press Space to jump over the sins that entangle you. Pride is too tall to jump, so hold the down arrow to kneel. P pauses.',
+                ? 'Jump over the sins that cling so closely. Pride is too tall to jump, so kneel to get past it.'
+                : 'Press Space to jump over the sins that cling so closely. Pride is too tall to jump, so hold the down arrow to kneel. P pauses.',
             'Start running'
         );
         requestAnimationFrame(frame);
