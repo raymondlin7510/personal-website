@@ -4,7 +4,8 @@ const contactForm = document.getElementById('contactForm');
 const submitButton = document.getElementById('submitButton');
 const contactStatus = document.getElementById('contactStatus');
 
-contactForm.addEventListener('submit', async function(event) {
+// The contact form is only on the homepage
+contactForm?.addEventListener('submit', async function(event) {
     event.preventDefault();
     submitButton.disabled = true;
     submitButton.textContent = 'Sending...';
@@ -35,6 +36,15 @@ contactForm.addEventListener('submit', async function(event) {
     }
 });
 
-menuIcon.onclick = () => {
-    navLinks.classList.toggle('active');
+function setMenu(open) {
+    navLinks.classList.toggle('active', open);
+    menuIcon.setAttribute('aria-expanded', open);
+}
+
+menuIcon.addEventListener('click', () => setMenu(!navLinks.classList.contains('active')));
+navLinks.addEventListener('click', () => setMenu(false));
+
+// Save the game in the background so it can be opened later without wifi
+if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+    navigator.serviceWorker.register('sw.js', { scope: 'game.html' }).catch(() => {});
 }

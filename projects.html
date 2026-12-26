@@ -2,122 +2,167 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta http-equiv="X-UA-Compatible" content="IE-edge">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Projects</title>
-    <link rel="stylesheet" href="projects.css">
-    <link href="https://fonts.googleapis.com/css2?family=Gluten:wght@400;700&display=swap" rel="stylesheet">
+    <title>Projects | Raymond Lin</title>
+    <meta name="description" content="Personal and UC Berkeley projects by Raymond Lin: full-stack apps, database internals, security, and more.">
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.3.1/css/all.min.css">
 </head>
 <body>
-    <div id="nav">
-        <nav>
-            <a href="index.html"><img src="images/logo.png" id="logo"></a>
-            <ul>
-                <li><a href="projects.html">Projects</a></li>
-                <li><a href="skills.html">Skills</a></li>
-                <li><a href="images/Raymond_Lin_Resume.pdf" download="Raymond_Lin_Resume.pdf">Resume</a></li>
-                <li><a href="https://github.com/raymondlin7510"><img id="github" src="images/github.png">Github</a></li>
-                <li><a href="https://www.linkedin.com/in/raymondlin7510/"><img id="linkedin" src="images/linkedinLogo.png">LinkedIn</a></li>
-            </ul>
-        </nav>
-    </div>
-    <div id="titleSection">
-        Projects
-        <p>Here are my projects I have done as a side and for school.</p>
-    </div>
-    <div id="allProjectsContainer">
-        <div id="warframePlatTracker" class="container">
-            <div class="overlay-text">Warframe Platinum Tracker (Personal)</div>
-            <img src="images/warframePlatTracker.png">
-            <div class="description">
-                (JavaScript) Angular, ASP.NET Core, C#, SQL · Created a full-stack inventory tracking app for managing in-game Warframe items.
-                Engineered a dynamic interface that lets users add, edit, and delete items while computing total platinum costs in real time.
-                Built independently to streamline item tracking and budget management for gamers. 
-            </div>
+    <header class="header">
+        <a href="index.html" class="logo"><span>Raymond Lin</span></a>
+
+        <ul class="nav-links" id="nav-links">
+            <li>
+                <a href="index.html#about">About</a>
+            </li>
+
+            <li>
+                <a href="index.html#experience">Experience</a>
+            </li>
+
+            <li>
+                <a href="projects.html">Projects</a>
+            </li>
+            <li>
+                <a href="index.html#contact">Contact</a>
+            </li>
+
+            <li>
+                <a href="game.html">Game</a>
+            </li>
+        </ul>
+
+        <button type="button" id="menu-icon" aria-label="Menu" aria-expanded="false" aria-controls="nav-links">
+            <i class="fa-solid fa-bars" aria-hidden="true"></i>
+        </button>
+
+        <a href="https://github.com/raymondlin7510" target="_blank" class="visit-btn">Visit Github</a>
+    </header>
+
+    <main class="projects-page">
+        <h1 class="section-title">Projects</h1>
+        <p class="projects-intro">Projects I've built on my own and at UC Berkeley.</p>
+
+        <div class="project-list">
+            <article class="project-entry" id="warframePlatTracker">
+                <img src="images/warframePlatTracker.png" alt="Warframe Platinum Tracker" loading="lazy">
+                <span class="project-kind">Personal</span>
+                <h2>Warframe Platinum Tracker</h2>
+                <p>Created a full-stack inventory tracking app for managing in-game Warframe items. Engineered a dynamic interface that lets users add, edit, and delete items while computing total platinum costs in real time. Built independently to streamline item tracking and budget management for gamers.</p>
+                <p class="project-stack">(JavaScript) Angular, ASP.NET Core, C#, SQL</p>
+            </article>
+
+            <article class="project-entry" id="spellChess">
+                <img src="images/spellChess.png" alt="Spell Chess Engine" loading="lazy">
+                <span class="project-kind">Personal</span>
+                <h2>Spell Chess Engine</h2>
+                <p>Designed a chess engine with real-time spell mechanics layered on traditional gameplay. Programmed AI move selection using Minimax, Alpha-Beta Pruning, and Dynamic Programming; integrated custom spells to alter board state mid-match. A creative partner project blending classic game theory with interactive design.</p>
+                <p class="project-stack">JavaScript (React), Python</p>
+            </article>
+
+            <article class="project-entry" id="secureSharing">
+                <img src="images/cs161.png" alt="Secure File Sharing" loading="lazy">
+                <span class="project-kind">Berkeley CS 161 Project</span>
+                <h2>Secure File Sharing</h2>
+                <p>Developed a secure file-sharing system over untrusted servers using hybrid cryptography and HMAC. Implemented RSA-AES encryption, invitation-based sharing, and append-only linked file structures. Built access revocation and nested permissions logic. Ranked top 10 of 500 in CS 161 for correctness, security, and code quality.</p>
+                <p class="project-stack">Golang</p>
+            </article>
+
+            <article class="project-entry" id="recovery">
+                <img src="images/recovery.png" alt="Recovery" loading="lazy">
+                <span class="project-kind">Berkeley CS 186 Project</span>
+                <h2>Recovery</h2>
+                <p>Designed a system to preserve database integrity and ensure crash resilience. Implemented write-ahead logging (WAL), undo/redo operations, and checkpoints to uphold ACID properties (Atomicity, Consistency, Isolation, Durability).</p>
+                <p class="project-stack">Java</p>
+            </article>
+
+            <article class="project-entry" id="concurrency">
+                <img src="images/locking.png" alt="Concurrency" loading="lazy">
+                <span class="project-kind">Berkeley CS 186 Project</span>
+                <h2>Concurrency</h2>
+                <p>Built a robust lock manager to support concurrent database transactions. Engineered a multi-granularity locking protocol using intent locks and exclusive/shared modes while preventing deadlocks.</p>
+                <p class="project-stack">Java</p>
+            </article>
+
+            <article class="project-entry" id="joins">
+                <img src="images/joinImage.gif" alt="Joins and Query Optimization" loading="lazy">
+                <span class="project-kind">Berkeley CS 186 Project</span>
+                <h2>Joins and Query Optimization</h2>
+                <p>Designed a cost-based optimizer to generate efficient query plans. Programmed nested-loop joins, sort-merge joins, and hash joins with dynamic programming to minimize execution cost.</p>
+                <p class="project-stack">Java, SQL</p>
+            </article>
+
+            <article class="project-entry" id="bTrees">
+                <img src="images/bTrees.jpg" alt="B+ Trees" loading="lazy">
+                <span class="project-kind">Berkeley CS 186 Project</span>
+                <h2>B+ Trees</h2>
+                <p>Created a performant indexing structure to accelerate database queries. Constructed a disk-based B+ tree supporting logarithmic-time inserts, node splits, and range queries.</p>
+                <p class="project-stack">Java</p>
+            </article>
+
+            <article class="project-entry" id="csm">
+                <img src="images/csmScheduler.png" alt="Computer Science Mentors (CSM) Scheduler" loading="lazy">
+                <span class="project-kind">Mentorship Club Project</span>
+                <h2>Computer Science Mentors (CSM) Scheduler</h2>
+                <p>Built a centralized platform for UC Berkeley clubs to share and discover verified events. Developed a full-stack web app with React frontend and Django REST API backend. Integrated JWT-based authentication and role-based access to secure event creation and filtering. Designed normalized database models to manage user, club, and event relationships.</p>
+                <p class="project-stack">TypeScript (React.js), Python (Django), PostgreSQL</p>
+            </article>
+
+            <article class="project-entry" id="byow">
+                <img src="images/byow.png" alt="Build Your Own World" loading="lazy">
+                <span class="project-kind">Berkeley CS 61B Project</span>
+                <h2>Build Your Own World</h2>
+                <p>Developed a procedurally generated tile-based world engine. Programmed world generation, input parsing, and player interaction within a modular architecture.</p>
+                <p class="project-stack">Java</p>
+            </article>
+
+            <article class="project-entry" id="ngordnet">
+                <img src="images/ngordnet.png" alt="NgordNet" loading="lazy">
+                <span class="project-kind">Berkeley CS 61B Project</span>
+                <h2>NgordNet</h2>
+                <p>Engineered a backend system to explore word usage trends over time. Implemented a graph-based structure for word relationships and temporal queries.</p>
+                <p class="project-stack">Java</p>
+            </article>
+
+            <article class="project-entry" id="scheme">
+                <img src="images/scheme.png" alt="Scheme Interpreter" loading="lazy">
+                <span class="project-kind">Berkeley CS 61A Project</span>
+                <h2>Scheme Interpreter</h2>
+                <p>Built an interpreter for a subset of the Scheme language. Parsed and evaluated expressions using environment chaining and recursive function calls.</p>
+                <p class="project-stack">Python</p>
+            </article>
+
         </div>
-        <div id ="spellChess" class="container">
-            <div class="overlay-text">Spell Chess Engine (Personal)</div>
-            <img src="images/spellChess.png">
-            <div class="description">
-                JavaScript (React), Python · Designed a chess engine with real-time spell mechanics layered on traditional gameplay.
-                Programmed AI move selection using Minimax, Alpha-Beta Pruning, and Dynamic Programming; integrated custom spells to alter board state mid-match.
-                A creative partner project blending classic game theory with interactive design.
-            </div>
-        </div>
-        <div id="secureSharing" class="container">
-            <div class="overlay-text">Secure File Sharing (Berkeley CS 161 Project)</div>
-            <img src="images/cs161.png">
-            <div class="description">
-                Golang · Developed a secure file-sharing system over untrusted servers using hybrid cryptography and HMAC.
-                Implemented RSA-AES encryption, invitation-based sharing, and append-only linked file structures. Built access revocation and nested permissions logic.
-                Ranked top 10 of 500 in CS 161 for correctness, security, and code quality.
-            </div>
-        </div>
-        <div id="" class="container">
-            <div class="overlay-text">Recovery (Berkeley CS 186 Project)</div>
-            <img src="images/recovery.png">
-            <div class="description">
-                Java · Designed a system to preserve database integrity and ensure crash resilience.
-                Implemented write-ahead logging (WAL), undo/redo operations, and checkpoints to uphold ACID properties (Atomicity, Consistency, Isolation, Durability).
-            </div>
-        </div>
-        <div id="" class="container">
-            <div class="overlay-text">Concurrency (Berkeley CS 186 Project)</div>
-            <img src="images/locking.png">
-            <div class="description">
-                Java · Built a robust lock manager to support concurrent database transactions.
-                Engineered a multi-granularity locking protocol using intent locks and exclusive/shared modes while preventing deadlocks.
-            </div>
-        </div>
-        <div id="" class="container">
-            <div class="overlay-text">Joins and Query Optimization (Berkeley CS 186 Project)</div>
-            <img src="images/joinImage.gif">
-            <div class="description">
-                Java, SQL · Designed a cost-based optimizer to generate efficient query plans.
-                Programmed nested-loop joins, sort-merge joins, and hash joins with dynamic programming to minimize execution cost.
-            </div>
-        </div>
-        <div id="bTrees" class="container">
-            <div class="overlay-text">B+ Trees (Berkeley CS 186 Project)</div>
-            <img src="images/bTrees.jpg">
-            <div class="description">
-                Java · Created a performant indexing structure to accelerate database queries.
-                Constructed a disk-based B+ tree supporting logarithmic-time inserts, node splits, and range queries.
-            </div>
-        </div>
-        <div id="csmContainer" class="container">
-            <div class="overlay-text">Computer Science Mentors (CSM) Scheduler (Mentorship Club Project)</div>
-            <img src="images/csmScheduler.png">
-            <div class="description">
-                TypeScript (React.js), Python (Django), PostgreSQL · Built a centralized platform for UC Berkeley clubs to share and discover verified events.
-                Developed a full-stack web app with React frontend and Django REST API backend. Integrated JWT-based authentication and role-based access to secure event creation and filtering.
-                Designed normalized database models to manage user, club, and event relationships.
-            </div>
-        </div>
-        <div id="byowContainer" class="container">
-            <div class="overlay-text">Build Your Own World (Berkeley CS 61B Project)</div>
-            <img src="images/byow.png">
-            <div class="description">
-                Java · Developed a procedurally generated tile-based world engine.
-                Programmed world generation, input parsing, and player interaction within a modular architecture.
-            </div>
-        </div>
-        <div id="ngordnetContainer" class="container">
-            <div class="overlay-text">NgordNet (Berkeley CS 61B Project)</div>
-            <img src="images/ngordnet.png">
-            <div class="description">
-                Java · Engineered a backend system to explore word usage trends over time.
-                Implemented a graph-based structure for word relationships and temporal queries.
-            </div>
-        </div>
-        <div id="schemeContainer" class="container">
-            <div class="overlay-text">Scheme Interpreter (Berkeley CS 61A Project)</div>
-            <img src="images/scheme.png">
-            <div class="description">
-                Python · Built an interpreter for a subset of the Scheme language.
-                Parsed and evaluated expressions using environment chaining and recursive function calls.
-            </div>
-        </div>
-    </div>
+    </main>
+
+    <footer>
+
+        <ul>
+            <li>
+                <a href="index.html#about">About</a>
+            </li>
+
+            <li>
+                <a href="index.html#experience">Experience</a>
+            </li>
+
+            <li>
+                <a href="projects.html">Projects</a>
+            </li>
+
+            <li>
+                <a href="index.html#contact">Contact</a>
+            </li>
+
+            <li>
+                <a href="game.html">Game</a>
+            </li>
+        </ul>
+
+        <p class="copyright">All Rights Reserved | Raymond Lin</p>
+    </footer>
+
+    <script src="script.js"></script>
 </body>
 </html>

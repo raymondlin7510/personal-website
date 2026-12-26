@@ -1,0 +1,681 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Run the Race | Raymond Lin</title>
+    <meta name="description" content="An endless runner based on Hebrews 12:1-2. Throw off the sin that entangles and run with endurance. Works offline.">
+    <!-- Everything the game needs is in this one file, so it runs without wifi. -->
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        }
+        html, body {
+            height: 100%;
+            overflow: hidden;
+            overscroll-behavior: none;
+            background: #fff6dc;
+            color: #1b2a52;
+        }
+        canvas {
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            touch-action: none;
+        }
+        .top {
+            position: fixed;
+            top: max(1rem, env(safe-area-inset-top));
+            left: max(1rem, env(safe-area-inset-left));
+            right: max(1rem, env(safe-area-inset-right));
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            pointer-events: none;
+        }
+        .home {
+            pointer-events: auto;
+            background: rgba(0, 0, 0, 0.8);
+            color: white;
+            font-weight: 600;
+            text-decoration: none;
+            padding: 0.7rem 1.3rem;
+            border-radius: 3rem;
+        }
+        .score {
+            text-align: right;
+            font-variant-numeric: tabular-nums;
+            line-height: 1.2;
+        }
+        #distance {
+            font-size: 1.5rem;
+            font-weight: 700;
+        }
+        #best {
+            font-size: 0.9rem;
+        }
+        .panel {
+            position: fixed;
+            left: 50%;
+            bottom: max(1rem, 4vh);
+            transform: translateX(-50%);
+            width: min(92vw, 30rem);
+            padding: 1.3rem 1.8rem 1.5rem;
+            text-align: center;
+            background: white;
+            border: 2px solid black;
+            border-radius: 2rem;
+        }
+        .panel[hidden] {
+            display: none;
+        }
+        .panel h1 {
+            font-size: 1.7rem;
+            margin-bottom: 0.4rem;
+        }
+        .panel p {
+            line-height: 1.45;
+            margin-bottom: 1rem;
+        }
+        .panel button {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: white;
+            background: black;
+            border: 2px solid black;
+            border-radius: 3rem;
+            padding: 0.7rem 2rem;
+            cursor: pointer;
+        }
+        .panel button:hover {
+            background: white;
+            color: black;
+        }
+        :focus-visible {
+            outline: 3px solid #009dff;
+            outline-offset: 3px;
+        }
+        .touch {
+            display: none;
+        }
+        @media (pointer: coarse) {
+            .touch.on {
+                position: fixed;
+                left: max(1rem, env(safe-area-inset-left));
+                right: max(1rem, env(safe-area-inset-right));
+                bottom: max(0.8rem, env(safe-area-inset-bottom));
+                display: flex;
+                justify-content: space-between;
+            }
+            .touch button {
+                min-width: 7rem;
+                min-height: 3.2rem;
+                font-size: 1.1rem;
+                font-weight: 600;
+                color: black;
+                background: white;
+                border: 2px solid black;
+                border-radius: 3rem;
+                touch-action: none;
+                user-select: none;
+                -webkit-user-select: none;
+            }
+        }
+        @media (max-height: 480px) {
+            .panel {
+                padding: 0.8rem 1.5rem 1rem;
+            }
+            .panel p {
+                margin-bottom: 0.6rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <canvas id="game" role="img" aria-label="Endless runner game. A runner heads toward a cross on the horizon, with Hebrews 12:1-2 written across the sky."></canvas>
+
+    <div class="top">
+        <a class="home" href="index.html">Raymond Lin</a>
+        <div class="score">
+            <div id="distance">0 m</div>
+            <div id="best"></div>
+        </div>
+    </div>
+
+    <div class="touch" id="touch">
+        <button type="button" id="kneelButton">Kneel</button>
+        <button type="button" id="jumpButton">Jump</button>
+    </div>
+
+    <div class="panel" id="panel" aria-live="polite">
+        <h1 id="panelTitle">Run the Race</h1>
+        <p id="panelText"></p>
+        <button type="button" id="playButton">Start running</button>
+    </div>
+
+    <script>
+        // ---------- Things to tweak ----------
+
+        // Berean Standard Bible (public domain)
+        const VERSE = 'Therefore, since we are surrounded by such a great cloud of witnesses, let us throw off every encumbrance and the sin that so easily entangles, and let us run with endurance the race set out for us. Let us fix our eyes on Jesus, the author and perfecter of our faith, who for the joy set before Him endured the cross, scorning its shame, and sat down at the right hand of the throne of God.';
+        const REFERENCE = 'Hebrews 12:1-2';
+        const VERSE_METERS = 1000;      // distance at which the whole verse is lit
+
+        const JUMP_SINS = ['Envy', 'Greed', 'Lust', 'Anger', 'Sloth', 'Gluttony', 'Lies', 'Gossip', 'Idolatry', 'Bitterness'];
+        const SHAPES = [
+            { kind: 'boulder', w: 50, h: 40 },
+            { kind: 'thorns', w: 62, h: 36 },
+            { kind: 'weight', w: 44, h: 46 }
+        ];
+        const PRIDE = { kind: 'pride', w: 70, h: 200, gap: 46 };   // gap = room to kneel under
+
+        const START_SPEED = 340, MAX_SPEED = 740, SPEED_GAIN = 5;  // pixels per second
+        const GRAVITY = 2600, JUMP = 900;
+        const STAND_HEIGHT = 74, KNEEL_HEIGHT = 38;
+        const PIXELS_PER_METER = 40;
+
+        // ---------- Setup ----------
+
+        const $ = (id) => document.getElementById(id);
+        const canvas = $('game');
+        const ctx = canvas.getContext('2d');
+        const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+        const touchDevice = matchMedia('(pointer: coarse)').matches;
+        const INK = '#1b2a52';
+        const words = VERSE.split(' ');
+
+        let W, H, scale, groundY, layout;
+        let state = 'ready';            // ready, running, paused, over
+        let runner, obstacles, distance, elapsed, speed, nextGap, lastSin, endedAt = 0;
+        let kneelHeld = false;
+        let best = 0;
+        try { best = Number(localStorage.getItem('raceBest')) || 0; } catch (e) { /* storage is blocked */ }
+
+        function reset() {
+            runner = { x: Math.min(150, W * 0.16), y: 0, vy: 0, kneeling: false, stride: 0 };
+            obstacles = [];
+            distance = 0;
+            elapsed = 0;
+            speed = START_SPEED;
+            nextGap = 500;
+            lastSin = '';
+        }
+
+        function resize() {
+            const w = innerWidth, h = innerHeight, dpr = Math.min(devicePixelRatio || 1, 2);
+            canvas.width = w * dpr;
+            canvas.height = h * dpr;
+            scale = Math.min(w / 560, h / 420, 1.5);
+            W = w / scale;
+            H = h / scale;
+            groundY = H * 0.78;
+            ctx.setTransform(scale * dpr, 0, 0, scale * dpr, 0, 0);
+            layoutVerse();
+            if (runner) runner.x = Math.min(150, W * 0.16);
+        }
+
+        // Finds the largest text size that fits the verse in the sky
+        function layoutVerse() {
+            const top = 72 / scale + 6;
+            const width = Math.min(W * 0.9, 900);
+            const height = groundY - 135 - top;
+            for (let size = 40; size >= 12; size--) {
+                ctx.font = `${size}px Georgia, "Times New Roman", serif`;
+                const space = ctx.measureText(' ').width;
+                const lines = [[]];
+                let x = 0;
+                for (const word of words) {
+                    const w = ctx.measureText(word).width;
+                    if (x && x + w > width) { lines.push([]); x = 0; }
+                    lines[lines.length - 1].push({ word, x, w });
+                    x += w + space;
+                }
+                const step = size * 1.42;
+                if ((lines.length + 1) * step > height && size > 12) continue;
+
+                const y0 = top + Math.max(0, (height - (lines.length + 1) * step) / 2) + size;
+                const placed = [];
+                lines.forEach((line, i) => {
+                    const last = line[line.length - 1];
+                    const left = (W - last.x - last.w) / 2;
+                    line.forEach((p) => placed.push({ word: p.word, x: left + p.x, y: y0 + i * step }));
+                });
+                layout = { size, placed, refY: y0 + lines.length * step };
+                return;
+            }
+        }
+
+        // ---------- Game rules ----------
+
+        function start() {
+            if (state === 'over' && performance.now() - endedAt < 600) return;
+            if (state !== 'paused') reset();
+            state = 'running';
+            kneelHeld = false;
+            $('panel').hidden = true;
+            $('touch').classList.add('on');
+        }
+
+        function showPanel(title, text, button) {
+            $('panelTitle').textContent = title;
+            $('panelText').textContent = text;
+            $('playButton').textContent = button;
+            $('panel').hidden = false;
+            $('touch').classList.remove('on');
+        }
+
+        function pause() {
+            if (state !== 'running') return;
+            state = 'paused';
+            showPanel('Paused', 'Catch your breath. The race is still set out for you.', 'Keep running');
+            $('playButton').focus();
+        }
+
+        function fall(sin) {
+            state = 'over';
+            endedAt = performance.now();
+            const meters = Math.floor(distance);
+            const record = meters > best;
+            if (record) {
+                best = meters;
+                try { localStorage.setItem('raceBest', best); } catch (e) { /* storage is blocked */ }
+            }
+            showPanel(
+                `${sin} tripped you up at ${meters} m`,
+                `${record ? 'New best! ' : ''}“For though a righteous man may fall seven times, he still gets up.” Proverbs 24:16`,
+                'Get back up'
+            );
+            setTimeout(() => { if (state === 'over') $('playButton').focus(); }, 600);
+        }
+
+        function jump() {
+            if (state !== 'running' || runner.y > 0) return;
+            runner.kneeling = false;
+            runner.vy = JUMP;
+        }
+
+        // Letting go early makes a shorter jump
+        function releaseJump() {
+            if (runner.vy > 700) runner.vy = 700;
+        }
+
+        function spawn() {
+            // Pride stands tall, so you have to kneel to get past it
+            if (elapsed > 8 && lastSin !== 'Pride' && Math.random() < 0.28) {
+                lastSin = 'Pride';
+                obstacles.push({ ...PRIDE, sin: 'Pride', x: W + 40 });
+            } else {
+                const choices = JUMP_SINS.filter((s) => s !== lastSin);
+                lastSin = choices[Math.floor(Math.random() * choices.length)];
+                const shape = SHAPES[Math.floor(Math.random() * SHAPES.length)];
+                obstacles.push({ ...shape, gap: 0, sin: lastSin, x: W + 40 });
+            }
+            nextGap = speed * (1.1 + Math.random() * 0.9);
+        }
+
+        function step(dt) {
+            elapsed += dt;
+            // Narrow screens show less of the road ahead, so they top out slower
+            speed = Math.min(MAX_SPEED, W * 0.95, START_SPEED + elapsed * SPEED_GAIN);
+            distance += speed * dt / PIXELS_PER_METER;
+            runner.stride += speed * dt / 26;
+
+            if (runner.y > 0 || runner.vy > 0) {
+                runner.vy -= GRAVITY * (kneelHeld ? 2.2 : 1) * dt;   // kneel in the air to drop faster
+                runner.y += runner.vy * dt;
+                if (runner.y <= 0) { runner.y = 0; runner.vy = 0; }
+            }
+            runner.kneeling = kneelHeld && runner.y === 0;
+
+            nextGap -= speed * dt;
+            if (nextGap <= 0) spawn();
+
+            const height = runner.kneeling ? KNEEL_HEIGHT : STAND_HEIGHT;
+            for (const o of obstacles) {
+                o.x -= speed * dt;
+                const across = o.x + 7 < runner.x + 12 && o.x + o.w - 7 > runner.x - 12;
+                const upDown = runner.y < o.gap + o.h - 6 && runner.y + height > o.gap + 2;
+                if (across && upDown) { fall(o.sin); return; }
+            }
+            obstacles = obstacles.filter((o) => o.x + o.w > -80);
+        }
+
+        // ---------- Drawing ----------
+
+        function drawSky() {
+            const sky = ctx.createLinearGradient(0, 0, 0, groundY);
+            sky.addColorStop(0, '#fffaea');
+            sky.addColorStop(1, '#ffe9b0');
+            ctx.fillStyle = sky;
+            ctx.fillRect(0, 0, W, H);
+
+            // The great cloud of witnesses
+            const drift = calm ? 0 : distance * 1.5;
+            ctx.fillStyle = 'rgba(255, 255, 255, 0.75)';
+            const span = W + 300;
+            for (let i = 0; i < 5; i++) {
+                const x = ((i * span / 5 - drift * (1 + i % 3 * 0.3)) % span + span) % span - 150;
+                const y = groundY * (0.18 + (i * 37 % 50) / 100);
+                ctx.beginPath();
+                ctx.ellipse(x, y, 80, 20, 0, 0, 7);
+                ctx.ellipse(x - 26, y - 14, 34, 24, 0, 0, 7);
+                ctx.ellipse(x + 20, y - 20, 40, 30, 0, 0, 7);
+                ctx.fill();
+            }
+        }
+
+        function drawCross() {
+            const x = W * 0.84, base = groundY - 34;
+            const glow = ctx.createRadialGradient(x, base - 48, 4, x, base - 48, 150);
+            glow.addColorStop(0, 'rgba(255, 255, 255, 1)');
+            glow.addColorStop(0.4, 'rgba(255, 240, 170, 0.7)');
+            glow.addColorStop(1, 'rgba(255, 233, 176, 0)');
+            ctx.fillStyle = glow;
+            ctx.fillRect(x - 150, base - 198, 300, 300);
+
+            ctx.fillStyle = '#8a5a1c';
+            ctx.fillRect(x - 4, base - 78, 8, 90);
+            ctx.fillRect(x - 24, base - 58, 48, 8);
+
+            // The hill it stands on
+            ctx.fillStyle = '#dcc48f';
+            ctx.beginPath();
+            ctx.moveTo(x - 260, groundY);
+            ctx.quadraticCurveTo(x, groundY - 72, x + 260, groundY);
+            ctx.fill();
+        }
+
+        // Words light up as you run
+        function drawVerse() {
+            const lit = distance / VERSE_METERS * words.length;
+            ctx.font = `${layout.size}px Georgia, "Times New Roman", serif`;
+            ctx.textAlign = 'left';
+            ctx.fillStyle = INK;
+            layout.placed.forEach((p, i) => {
+                ctx.globalAlpha = 0.5 + 0.5 * Math.max(0, Math.min(1, lit - i));
+                ctx.fillText(p.word, p.x, p.y);
+            });
+            ctx.globalAlpha = 0.8;
+            ctx.textAlign = 'center';
+            ctx.font = `italic ${layout.size * 0.85}px Georgia, "Times New Roman", serif`;
+            ctx.fillText(REFERENCE, W / 2, layout.refY);
+            ctx.globalAlpha = 1;
+        }
+
+        function drawTrack() {
+            ctx.fillStyle = '#b5533c';
+            ctx.fillRect(0, groundY, W, H - groundY);
+            ctx.fillStyle = INK;
+            ctx.fillRect(0, groundY, W, 3);
+            ctx.fillStyle = 'rgba(255, 255, 255, 0.75)';
+            const offset = distance * PIXELS_PER_METER % 160;
+            for (let x = -offset; x < W; x += 160) ctx.fillRect(x, groundY + 22, 90, 4);
+        }
+
+        function limb(points, width, color) {
+            ctx.lineCap = ctx.lineJoin = 'round';
+            for (const [w, c] of [[width + 3, INK], [width, color]]) {
+                ctx.lineWidth = w;
+                ctx.strokeStyle = c;
+                ctx.beginPath();
+                points.forEach(([x, y], i) => i ? ctx.lineTo(x, y) : ctx.moveTo(x, y));
+                ctx.stroke();
+            }
+        }
+
+        // Two joined segments, like a thigh and shin. Angles are measured from straight down.
+        function joint(x, y, a, b, len) {
+            const kx = x + Math.sin(a) * len, ky = y + Math.cos(a) * len;
+            return [[x, y], [kx, ky], [kx + Math.sin(b) * len, ky + Math.cos(b) * len]];
+        }
+
+        function drawRunner() {
+            const HOODIE = '#4f6a97', SHADE = '#3d5480', SKIN = '#f2c79c', PANTS = '#4a4f5c', HAIR = '#252525';
+            ctx.save();
+            ctx.translate(runner.x, groundY - runner.y);
+
+            // Shadow
+            ctx.fillStyle = 'rgba(0, 0, 0, 0.25)';
+            ctx.beginPath();
+            ctx.ellipse(0, runner.y + 7, Math.max(8, 22 - runner.y * 0.08), 4, 0, 0, 7);
+            ctx.fill();
+
+            if (state === 'over') { ctx.translate(0, -12); ctx.rotate(1.25); ctx.translate(0, 24); }
+
+            const kneel = runner.kneeling;
+            const inAir = runner.y > 0;
+            const s = runner.stride;
+            const hip = kneel ? [-7, -15] : [-2, -27];
+            const neck = kneel ? [1, -26] : [3, -47];
+
+            const leg = (side) => {
+                if (kneel) return side > 0 ? [hip, [6, -14], [6, -3]] : [hip, [-6, -3], [-20, -3]];
+                if (inAir) return side > 0 ? joint(...hip, 1.1, -0.4, 13) : joint(...hip, -0.4, -1.4, 13);
+                const swing = Math.sin(s + (side > 0 ? 0 : Math.PI));
+                const lift = Math.max(0, Math.cos(s + (side > 0 ? 0 : Math.PI)));
+                return joint(...hip, swing * 0.85 + 0.15, swing * 0.7 - 0.15 - lift * 1.2, 13);
+            };
+            const arm = (side) => {
+                if (kneel) return [neck, [6, -17], [13, -25]];        // hands together in prayer
+                const swing = inAir ? side * 1.2 : -Math.sin(s + (side > 0 ? 0 : Math.PI));
+                return joint(neck[0], neck[1] + 4, swing * 0.9, swing * 0.9 + 1.4, 11);
+            };
+            const drawLeg = (side) => {
+                const l = leg(side);
+                limb(l, 7, PANTS);
+                limb([l[2], [l[2][0] + 5, l[2][1]]], 5, '#ffffff');
+            };
+            const drawArm = (side, color) => {
+                const a = arm(side);
+                limb([a[2], a[2]], 5, SKIN);
+                limb([a[0], a[1], [a[2][0] * 0.8 + a[1][0] * 0.2, a[2][1] * 0.8 + a[1][1] * 0.2]], 7, color);
+            };
+
+            drawLeg(-1);
+            drawArm(-1, SHADE);
+            drawLeg(1);
+            limb([hip, neck], 16, HOODIE);
+
+            // Gold chest stripe and hood
+            ctx.strokeStyle = '#ece45f';
+            ctx.lineWidth = 3;
+            const mx = (hip[0] + neck[0] * 2) / 3, my = (hip[1] + neck[1] * 2) / 3;
+            ctx.beginPath();
+            ctx.moveTo(mx + 1, my + 1);
+            ctx.lineTo(mx + 8, my);
+            ctx.stroke();
+            limb([[neck[0] - 7, neck[1] - 1], [neck[0] + 3, neck[1] - 1]], 6, SHADE);
+
+            // Head
+            const bow = kneel ? 0.35 : 0;
+            ctx.save();
+            ctx.translate(neck[0] + (kneel ? 4 : 2), neck[1] - (kneel ? 9 : 14));
+            ctx.rotate(bow);
+            if (kneel) ctx.scale(0.9, 0.9);
+            ctx.lineWidth = 1.5;
+            ctx.strokeStyle = INK;
+            ctx.fillStyle = SKIN;
+            ctx.beginPath();
+            ctx.arc(0, 0, 11.5, 0, 7);
+            ctx.fill();
+            ctx.stroke();
+            ctx.fillStyle = HAIR;
+            ctx.beginPath();
+            ctx.moveTo(11, -3);
+            ctx.quadraticCurveTo(11, -15, -1, -15);
+            ctx.quadraticCurveTo(-15, -14, -13, 2);
+            ctx.lineTo(-10, 6);
+            ctx.lineTo(-6, 0);
+            ctx.lineTo(-3, -4);
+            ctx.lineTo(3, -2);
+            ctx.lineTo(5, -6);
+            ctx.closePath();
+            ctx.fill();
+            ctx.fillStyle = SKIN;                                     // ear
+            ctx.beginPath();
+            ctx.arc(-4, 2, 2.8, 0, 7);
+            ctx.fill();
+            ctx.fillStyle = HAIR;
+            if (kneel || state === 'over') ctx.fillRect(4, 1, 5, 1.5); // eyes closed
+            else { ctx.beginPath(); ctx.ellipse(6.5, 1, 1.5, 2.4, 0, 0, 7); ctx.fill(); }
+            ctx.restore();
+
+            drawArm(1, HOODIE);
+            ctx.restore();
+        }
+
+        function drawObstacle(o) {
+            const labelSize = Math.max(15, 13 / scale);
+            const bottom = groundY - o.gap;
+            ctx.save();
+            ctx.translate(o.x, bottom);
+            ctx.fillStyle = '#26222e';
+            ctx.beginPath();
+            if (o.kind === 'boulder') {
+                ctx.moveTo(0, 0);
+                ctx.lineTo(4, -24);
+                ctx.lineTo(17, -o.h);
+                ctx.lineTo(36, -o.h + 3);
+                ctx.lineTo(o.w - 2, -19);
+                ctx.lineTo(o.w, 0);
+                ctx.fill();
+            } else if (o.kind === 'thorns') {
+                ctx.moveTo(0, 0);
+                for (let i = 0; i < 5; i++) {
+                    const x = i * o.w / 5;
+                    ctx.lineTo(x + (i % 2 ? 9 : 3), -(i % 2 ? o.h : o.h * 0.72));
+                    ctx.lineTo(x + o.w / 5, i === 4 ? 0 : -9);
+                }
+                ctx.fill();
+            } else if (o.kind === 'weight') {
+                ctx.moveTo(0, 0);
+                ctx.lineTo(7, -31);
+                ctx.lineTo(o.w - 7, -31);
+                ctx.lineTo(o.w, 0);
+                ctx.fill();
+                ctx.lineWidth = 6;
+                ctx.strokeStyle = '#26222e';
+                ctx.beginPath();
+                ctx.arc(o.w / 2, -34, 9, 0, 7);
+                ctx.stroke();
+            } else {
+                // Pride: a tall tower wearing a crown
+                ctx.moveTo(0, 0);
+                ctx.lineTo(0, -o.h);
+                ctx.lineTo(o.w * 0.25, -o.h + 20);
+                ctx.lineTo(o.w * 0.5, -o.h - 6);
+                ctx.lineTo(o.w * 0.75, -o.h + 20);
+                ctx.lineTo(o.w, -o.h);
+                ctx.lineTo(o.w, 0);
+                ctx.fill();
+            }
+
+            ctx.textAlign = 'center';
+            ctx.font = `700 ${labelSize}px -apple-system, "Segoe UI", Roboto, Arial, sans-serif`;
+            if (o.kind === 'pride') {
+                ctx.fillStyle = 'white';
+                ctx.fillText(o.sin, o.w / 2, -20);
+            } else {
+                // Pale edge keeps the name readable over the verse and the cross
+                ctx.lineJoin = 'round';
+                ctx.lineWidth = 5;
+                ctx.strokeStyle = '#fff3cf';
+                ctx.strokeText(o.sin, o.w / 2, -o.h - 9);
+                ctx.fillStyle = '#a3192e';
+                ctx.fillText(o.sin, o.w / 2, -o.h - 9);
+            }
+            ctx.restore();
+        }
+
+        function draw() {
+            drawSky();
+            drawCross();
+            drawVerse();
+            drawTrack();
+            obstacles.forEach(drawObstacle);
+            drawRunner();
+            $('distance').textContent = `${Math.floor(distance)} m`;
+            $('best').textContent = best ? `Best ${best} m` : '';
+        }
+
+        // Small fixed steps keep the game fair on fast and slow screens
+        const STEP = 1 / 120;
+        let last = 0, owed = 0;
+        function frame(now) {
+            owed = Math.min(owed + (now - last) / 1000, 0.05);
+            last = now;
+            while (owed >= STEP) {
+                if (state === 'running') step(STEP);
+                owed -= STEP;
+            }
+            draw();
+            requestAnimationFrame(frame);
+        }
+
+        // ---------- Controls ----------
+
+        const JUMP_KEYS = ['Space', 'ArrowUp', 'KeyW'];
+        const KNEEL_KEYS = ['ArrowDown', 'KeyS'];
+
+        addEventListener('keydown', (event) => {
+            if (event.ctrlKey || event.metaKey || event.altKey) return;
+            const isJump = JUMP_KEYS.includes(event.code), isKneel = KNEEL_KEYS.includes(event.code);
+            if (state === 'running') {
+                if (isJump || isKneel) event.preventDefault();
+                if (isJump && !event.repeat) jump();
+                if (isKneel) kneelHeld = true;
+                if (event.code === 'KeyP' || event.code === 'Escape') pause();
+            } else if (isJump && !event.repeat && !event.target.closest('a, button')) {
+                event.preventDefault();
+                start();
+            }
+        });
+        addEventListener('keyup', (event) => {
+            if (JUMP_KEYS.includes(event.code)) releaseJump();
+            if (KNEEL_KEYS.includes(event.code)) kneelHeld = false;
+        });
+
+        $('playButton').addEventListener('click', () => {
+            start();
+            $('playButton').blur();
+        });
+
+        function hold(element, press, release) {
+            element.addEventListener('pointerdown', (event) => {
+                event.preventDefault();
+                element.setPointerCapture(event.pointerId);
+                press();
+            });
+            element.addEventListener('pointerup', release);
+            element.addEventListener('pointercancel', release);
+            element.addEventListener('contextmenu', (event) => event.preventDefault());
+        }
+        hold(canvas, jump, releaseJump);
+        hold($('jumpButton'), jump, releaseJump);
+        hold($('kneelButton'), () => { kneelHeld = true; }, () => { kneelHeld = false; });
+
+        document.addEventListener('visibilitychange', () => { if (document.hidden) pause(); });
+        addEventListener('blur', () => { kneelHeld = false; });
+        addEventListener('resize', resize);
+
+        resize();
+        reset();
+        showPanel(
+            'Run the Race',
+            touchDevice
+                ? 'Jump over the sins that entangle you. Pride is too tall to jump, so kneel to get past it.'
+                : 'Press Space to jump over the sins that entangle you. Pride is too tall to jump, so hold the down arrow to kneel. P pauses.',
+            'Start running'
+        );
+        requestAnimationFrame(frame);
+
+        if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+            navigator.serviceWorker.register('sw.js', { scope: 'game.html' }).catch(() => {});
+        }
+    </script>
+</body>
+</html>

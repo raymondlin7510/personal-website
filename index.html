@@ -3,7 +3,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Personal Website</title>
+    <title>Raymond Lin | Software Engineer</title>
+    <meta name="description" content="Raymond Lin is a software engineer from UC Berkeley. See his experience, projects, and how to get in touch.">
     <link rel="stylesheet" href="style.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.3.1/css/all.min.css">
 </head>
@@ -11,7 +12,7 @@
     <header class="header">
         <a href="#" class="logo"><span>Raymond Lin</span></a>
 
-        <ul class="nav-links">
+        <ul class="nav-links" id="nav-links">
             <li>
                 <a href="#about">About</a>
             </li>
@@ -26,16 +27,22 @@
             <li>
                 <a href="#contact">Contact</a>
             </li>
+
+            <li>
+                <a href="game.html">Game</a>
+            </li>
         </ul>
 
-        <i class="fa-solid fa-bars" id="menu-icon"></i>
+        <button type="button" id="menu-icon" aria-label="Menu" aria-expanded="false" aria-controls="nav-links">
+            <i class="fa-solid fa-bars" aria-hidden="true"></i>
+        </button>
 
         <a href="https://github.com/raymondlin7510" target="_blank" class="visit-btn">Visit Github</a>
     </header>
 
     <section id="about" class="about">
         <div class="about-container">
-            <img src="pfp.jpg" alt="">
+            <img src="pfp.jpg" alt="Raymond Lin in a navy suit and plaid tie">
 
             <div class="info-box">
                 <div class="text">
@@ -49,12 +56,12 @@
                 </div>
 
                 <div class="socials">
-                    <a href="https://github.com/raymondlin7510" target="_blank">
-                        <i class="fa-brands fa-github"></i>
+                    <a href="https://github.com/raymondlin7510" target="_blank" aria-label="GitHub">
+                        <i class="fa-brands fa-github" aria-hidden="true"></i>
                     </a>
 
-                    <a href="https://www.linkedin.com/in/raymondlin7510/" target="_blank">
-                        <i class="fa-brands fa-linkedin"></i>
+                    <a href="https://www.linkedin.com/in/raymondlin7510/" target="_blank" aria-label="LinkedIn">
+                        <i class="fa-brands fa-linkedin" aria-hidden="true"></i>
                     </a>
                 </div>
             </div>
@@ -69,14 +76,14 @@
 
             <div class="grid">
                 <div class="grid-card">
-                    <i class="fa-solid fa-code"></i>
+                    <i class="fa-solid fa-code" aria-hidden="true"></i>
                     <span>Capital One</span>
                     <h3>Software Engineer Intern</h3>
                     <p>Migrated from monolithic Legacy Notebooks into Kubeflow and Kubernetes-based infrastructure</p>
                 </div>
 
                 <div class="grid-card">
-                    <i class="fa-solid fa-file-code"></i>
+                    <i class="fa-solid fa-file-code" aria-hidden="true"></i>
                     <span>UC Berkeley Electrical Engineering & Computer Sciences (EECS)</span>
                     <h3>CS 186 (Introduction to Database Systems): Head Teaching Assistant</h3>
                     <ul>
@@ -87,7 +94,7 @@
                 </div>
 
                 <div class="grid-card">
-                    <i class="fa-solid fa-laptop"></i>
+                    <i class="fa-solid fa-laptop" aria-hidden="true"></i>
                     <span>Computer Science Mentors (CSM) at Berkeley</span>
                     <h3>Senior Tech Mentor</h3>
                     <ul>
@@ -97,7 +104,7 @@
                 </div>
 
                 <div class="grid-card">
-                    <i class="fa-solid fa-list"></i>
+                    <i class="fa-solid fa-list" aria-hidden="true"></i>
                     <span>UC Berkeley Electrical Engineering & Computer Sciences (EECS)</span>
                     <h3>CS 61B (Data Structures) Teaching Intern</h3>
                     <ul>
@@ -108,7 +115,7 @@
                 </div>
             </div>
 
-            <img src="work.jpg" alt="">
+            <img src="work.jpg" alt="Illustration of Raymond in a blue Berkeley hoodie working on a laptop, with a cat beside the desk">
         </div>
     </section>
 
@@ -119,29 +126,32 @@
         <div class="projects-grid">
 
             <div class="project-card">
-                <img src="project.jpg" alt="">
-                <h3>Spell Chess</h3>
+                <img src="project.jpg" alt="Spell chess game in progress">
+                <h3><a href="projects.html#spellChess">Spell Chess</a></h3>
                 <p>Chess engine that will predict the most optimal move for the spell chess variant on chess.com</p>
                 <p>JavaScript (React.js), Python, Flask</p>
             </div>
 
             <div class="project-card">
-                <img src="warframePlatTracker.png" alt="">
-                <h3>Warframe Platinum Tracker</h3>
+                <img src="warframePlatTracker.png" alt="Warframe Platinum Tracker">
+                <h3><a href="projects.html#warframePlatTracker">Warframe Platinum Tracker</a></h3>
                 <p>Inventory tracker web app to manage Warframe items, including adding, editing, and removing</p>
                 <p>C#, .NET, SQL, JavaScript(Angular)</p>
             </div>
 
             <div class="project-card">
-                <img src="cs161.png" alt="">
-                <h3>Secure File Sharing</h3>
+                <img src="cs161.png" alt="CS 161 course logo">
+                <h3><a href="projects.html#secureSharing">Secure File Sharing</a></h3>
                 <p>Secure file-sharing platform where you can append files and invite and revoke users</p>
                 <p>Ranked top 10 of 500 students in UC Berkeley's CS 161</p>
                 <p>Golang</p>
             </div>
 
         </div>
-            
+
+        <div class="more-projects">
+            <a href="projects.html" class="btn">View all projects</a>
+        </div>
 
     </section>
 
@@ -151,17 +161,17 @@
             <h2 class="section-title">Contact Me</h2>
 
             <div class="input">
-                <input type="email" id="emailInput" name="email" placeholder="example@email.com" autocomplete="email" required>
-                <i class="fa-solid fa-envelope"></i>
+                <input type="email" id="emailInput" aria-label="Your email" name="email" placeholder="example@email.com" autocomplete="email" required>
+                <i class="fa-solid fa-envelope" aria-hidden="true"></i>
             </div>
 
             <div class="input">
-                <input type="text" id="subjectInput" name="subject" placeholder="Subject (Optional)">
-                <i class="fa-solid fa-heading"></i>
+                <input type="text" id="subjectInput" aria-label="Subject (optional)" name="subject" placeholder="Subject (Optional)">
+                <i class="fa-solid fa-heading" aria-hidden="true"></i>
             </div>
 
             <div class="input">
-                <textarea id="messageInput" name="message" placeholder="Your message" required></textarea>
+                <textarea id="messageInput" aria-label="Your message" name="message" placeholder="Your message" required></textarea>
             </div>
 
             <button class="btn" id="submitButton" type="submit">Submit</button>
@@ -187,6 +197,10 @@
 
             <li>
                 <a href="#contact">Contact</a>
+            </li>
+
+            <li>
+                <a href="game.html">Game</a>
             </li>
         </ul>
 
